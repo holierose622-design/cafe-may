@@ -4,7 +4,7 @@
 
 Giải nén tệp ZIP, kéo Café Mây vào Applications rồi mở app. Đây là bản thử nghiệm ký ad hoc, chưa được Apple notarize.
 
- Điền tên, chọn số phút học mỗi flow rồi bấm **Bắt đầu phiên học**. Kéo thân chibi để dời cửa sổ nổi. Có thể thu nhỏ cửa sổ quán và tiếp tục dùng app khác. Bấm biểu tượng loa ở góc dưới cảnh quán để bật hoặc tắt chuông.
+ Điền tên, chọn số phút học mỗi flow rồi bấm **Bắt đầu phiên **. Kéo nhân vật chibi để dời cửa sổ overlay. Có thể thu nhỏ giao diện cửa sổ quán và tiếp tục dùng app khác. Bấm biểu tượng loa ở góc dưới cảnh quán để bật hoặc tắt chuông nhắc.
 
 ## Tiếp tục dự án
 
@@ -40,4 +40,4 @@ Lõi tính giờ viết bằng Rust. Giao diện dùng SwiftUI, bảng nổi dù
 
 Ảnh gốc nằm ở `Assets/cafe.png`. Các lớp Spine ban đầu nằm trong `Art/Spine`. Cảnh quán và overlay cùng dùng các bộ phận trong `Assets/Rig`. App xoay và tịnh tiến từng khớp bằng Core Animation. Mũ và tóc nằm trên cùng lớp đầu. Lớp vá thân áo nằm dưới các khớp đầu và cánh tay. Mèo nằm ngủ dưới chân chibi, chỉ khớp đuôi chuyển động trong một đoạn ngắn của mỗi chu kỳ 17 giây. Chu kỳ overlay dài 36 giây. Font Itim và giấy phép được đóng gói trong `Assets/Fonts`.
 
-Công cụ tạo asset chỉ dùng ở bước dựng. `script/bake_art.py` nhận hai đối số. `--spine` trỏ đến checkout Genielabs bên dưới để chạy `build_spine_json.py` và `make_atlas.py`. Để tạo binary cho `--sheet`, đặt `script/sheet.go` ở `cmd/cafe-sheet/main.go` trong checkout RevoTale, sau đó chạy `go build -o /tmp/cafe-sheet ./cmd/cafe-sheet` từ checkout đó. Dùng Python có Pillow và NumPy. Hàm `AssembleHorizontalSheet` của RevoTale ghép các khung nguồn, giữ màu và độ trong suốt. [Genielabs 702b716](https://github.com/GenielabsOpenSource/spine-animation-ai/tree/702b71689cac826efee942ee4564fef9560d6ef8) · [RevoTale 90c433e](https://github.com/RevoTale/2d-game-sprites-ai-gen/tree/90c433e0444280b4f06b83ea416ae65a74e3ee3d)
+
