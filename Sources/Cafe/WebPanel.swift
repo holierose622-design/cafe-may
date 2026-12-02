@@ -1,5 +1,7 @@
 import AppKit
 import WebKit
+import SwiftUI
+import Combine
 
 private final class ChatWindow:NSPanel {
     override var canBecomeKey:Bool {true}
@@ -87,6 +89,40 @@ final class WebPanel:NSObject,NSWindowDelegate,WKNavigationDelegate,WKUIDelegate
         preferredSize=size
         UserDefaults.standard.set(NSStringFromSize(size),forKey:"webBubbleSize")
     }
+    private let store:SessionStore
+    private var siteObserver:AnyCancellable?
+    private var siteEntry:NSPopover?
+    init(store:SessionStore) {
+        self.store=store
+        super.init()
+        siteObserver=store.$sites.sink { [weak self] sites in self?.refreshPicker(sites) }
+    }
+    private func refreshPicker(_ sites:[SavedSite]){
+        let entries=PetAction.builtIns.filter {$0.url != nil}.map {($0.rawValue,$0)}
+            + sites.map {($0.name,PetAction.website($0.url))}
+        let available=Set(entries.map {$0.1})
+        for action in Set(pages.keys).subtracting(available) {
+            releasePage(action)
+        }
+        messages=messages.filter {available.contains($0.key)}
+        if let provider,!available.contains(provider) {
+            hide()
+            self.provider=entries.map(\.1).first {pages[$0] != nil}
+            // The next open must mount the retained page in the viewport.
+        }
+        guard let picker else {return}
+        picker.removeAllItems()
+        for (name,action) in entries {
+            let item=NSMenuItem(title:name,action:nil,keyEquivalent:"")
+            item.representedObject=action.rawValue
+            picker.menu?.addItem(item)
+        }
+        if let provider {selectProvider(provider);panel?.title=picker.titleOfSelectedItem ?? provider.rawValue}
+    }
+    private func selectProvider(_ action:PetAction){
+        let item=picker?.itemArray.first {($0.representedObject as? String)==action.rawValue}
+        picker?.select(item)
+    }
     private var panel:NSPanel?
     private let viewport=NSView()
     private var pages=[PetAction:WKWebView]()
@@ -119,7 +155,7 @@ final class WebPanel:NSObject,NSWindowDelegate,WKNavigationDelegate,WKUIDelegate
     }
     func show(_ action:PetAction,from pet:NSWindow) {
         self.pet=pet
-        guard action.url != nil else {return}
+        guard action.url != nil,store.actions.contains(action) else {return}
         if panel==nil {
             let window=ChatWindow(contentRect:NSRect(x:0,y:0,width:520,height:560),
                                styleMask:[.borderless,.resizable,.nonactivatingPanel],backing:.buffered,defer:false)
@@ -133,13 +169,17 @@ final class WebPanel:NSObject,NSWindowDelegate,WKNavigationDelegate,WKUIDelegate
             window.contentMinSize=NSSize(width:380,height:300)
             window.delegate=self
             let name=NSPopUpButton()
-            name.addItems(withTitles:PetAction.allCases.filter {$0.url != nil}.map(\.rawValue))
+            name.widthAnchor.constraint(lessThanOrEqualToConstant:145).isActive=true
             name.target=self
             name.action=#selector(switchSite)
             name.font=NSFont(name:"Itim-Regular",size:17) ?? .systemFont(ofSize:17)
             name.setAccessibilityLabel("Chọn trang")
             let controls=ChatHeader()
             controls.addArrangedSubview(name)
+            let plus=NSButton(image:NSImage(systemSymbolName:"plus",accessibilityDescription:"Thêm nút web")!,target:self,action:#selector(addWebsite(_:)))
+            plus.toolTip="Thêm nút web"
+            plus.isBordered=false
+            controls.addArrangedSubview(plus)
             controls.addArrangedSubview(NSView())
             let sizes=NSPopUpButton(frame:.zero,pullsDown:true)
             sizes.addItems(withTitles:["Cỡ","Nhỏ","Vừa","Lớn"])
@@ -173,21 +213,22 @@ final class WebPanel:NSObject,NSWindowDelegate,WKNavigationDelegate,WKUIDelegate
             window.contentView=shell
             self.shell=shell
             picker=name
+            refreshPicker(store.sites)
             panel=window
         }
         if panel?.isVisible != true {position()}
         panel?.orderFrontRegardless()
         panel?.makeKey()
-        guard provider != action || pages[action]==nil else {return}
+        if provider==action,let page=pages[action],page.superview===viewport {return}
         browser?.removeFromSuperview()
         provider=action
-        picker?.selectItem(withTitle:action.rawValue)
-        panel?.title=action.rawValue
+        selectProvider(action)
+        panel?.title=store.title(for:action)
         if let page=pages[action] {
             mount(page)
             updateStatus()
         } else {
-            messages[action]="Đang mở "+action.rawValue+"…"
+            messages[action]="Đang mở "+store.title(for:action)+"…"
             updateStatus()
             panel?.displayIfNeeded()
             DispatchQueue.main.async { [weak self] in
@@ -223,7 +264,21 @@ final class WebPanel:NSObject,NSWindowDelegate,WKNavigationDelegate,WKUIDelegate
         status.isHidden=message==nil
     }
     @objc private func switchSite(){
-        if let pet,let title=picker?.titleOfSelectedItem,let site=PetAction(rawValue:title){show(site,from:pet)}
+        guard let pet,let key=picker?.selectedItem?.representedObject as? String,
+              let site=store.actions.first(where:{$0.rawValue==key}) else {return}
+        show(site,from:pet)
+    }
+    @objc private func addWebsite(_ sender:NSButton){
+        guard let pet else {return}
+        siteEntry?.close()
+        let popover=NSPopover()
+        popover.behavior = .transient
+        popover.contentViewController=NSHostingController(rootView:SiteEntry(store:store){ [weak self] site in
+            self?.siteEntry?.close()
+            self?.show(site,from:pet)
+        }.padding().frame(width:320))
+        siteEntry=popover
+        popover.show(relativeTo:sender.bounds,of:sender,preferredEdge:.minY)
     }
     func windowDidMove(_ notification:Notification){shell?.needsDisplay=true}
     func windowDidResize(_ notification:Notification){shell?.needsDisplay=true}
@@ -234,9 +289,17 @@ final class WebPanel:NSObject,NSWindowDelegate,WKNavigationDelegate,WKUIDelegate
         else if let url=provider?.url {browser?.load(URLRequest(url:url))}
     }
     @objc private func external(){if let url=provider?.url {NSWorkspace.shared.open(url)}}
+    private func releasePage(_ action:PetAction){
+        guard let page=pages.removeValue(forKey:action) else {return}
+        page.navigationDelegate=nil
+        page.uiDelegate=nil
+        page.stopLoading()
+        page.removeFromSuperview()
+    }
     func windowWillClose(_ notification:Notification){
-        for page in pages.values {page.navigationDelegate=nil;page.uiDelegate=nil;page.stopLoading();page.removeFromSuperview()}
-        pages.removeAll();messages.removeAll()
+        siteEntry?.close();siteEntry=nil
+        for action in Array(pages.keys) {releasePage(action)}
+        messages.removeAll()
         panel?.contentView=nil
         viewport.removeFromSuperview()
         panel=nil

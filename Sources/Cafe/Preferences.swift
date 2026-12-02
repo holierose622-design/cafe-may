@@ -1,19 +1,46 @@
 import Foundation
 import Darwin
 
-/// The user file belongs to Café Mây across app updates and moves.
-enum PetAction:String,CaseIterable {
-    case notes="Ghi chú", chatGPT="ChatGPT", gemini="Gemini", messenger="Messenger"
+enum PetAction:Hashable {
+    case notes, chatGPT, gemini, messenger, website(URL)
+    static let builtIns:[Self]=[.notes,.chatGPT,.gemini,.messenger]
+    var rawValue:String {
+        switch self {
+        case .notes:return "Ghi chú"
+        case .chatGPT:return "ChatGPT"
+        case .gemini:return "Gemini"
+        case .messenger:return "Messenger"
+        case .website(let url):return url.absoluteString
+        }
+    }
     var url:URL? {
         switch self {
         case .notes:return nil
         case .chatGPT:return URL(string:"https://chatgpt.com")
         case .gemini:return URL(string:"https://gemini.google.com")
         case .messenger:return URL(string:"https://www.facebook.com/messages")
+        case .website(let url):return url
         }
     }
+    static func webAddress(_ text:String)->URL? {
+        let value=text.trimmingCharacters(in:.whitespacesAndNewlines)
+        guard !value.isEmpty,value.rangeOfCharacter(from:.whitespacesAndNewlines)==nil else {return nil}
+        let candidate=value.contains("://") ? value : "https://"+value
+        guard var parts=URLComponents(string:candidate),let scheme=parts.scheme?.lowercased(),
+              ["http","https"].contains(scheme),let host=parts.host,!host.isEmpty,
+              parts.user==nil,parts.password==nil else {return nil}
+        parts.scheme=scheme
+        parts.host=host.lowercased()
+        if parts.path=="/" {parts.path=""}
+        return parts.url
+    }
+}
+struct SavedSite {
+    let name:String
+    let url:URL
 }
 struct CafePreferences {
+    var sites=[SavedSite]()
     var assistant=false
     var petAction=PetAction.notes
     var alarmData:Data?
@@ -34,7 +61,17 @@ struct CafePreferences {
 
     init(_ values: [String:Any]) {
         assistant=values["assistant"] as? Bool ?? false
-        petAction=PetAction(rawValue:values["petAction"] as? String ?? "") ?? .notes
+        if let rows=values["sites"] as? [[String:String]] {
+            sites=rows.compactMap { row in
+                guard let name=row["name"],let url=PetAction.webAddress(row["url"] ?? "") else {return nil}
+                return SavedSite(name:name,url:url)
+            }
+        } else {
+            sites=(values["sites"] as? [String] ?? []).compactMap(PetAction.webAddress).map {
+                SavedSite(name:$0.host ?? $0.absoluteString,url:$0)
+            }
+        }
+        petAction=(PetAction.builtIns+sites.map {PetAction.website($0.url)}).first {$0.rawValue==values["petAction"] as? String} ?? .notes
         alarmData=values["alarmLedger"] as? Data
         showOverlay = values["showOverlay"] as? Bool ?? true
         manualBreaks = values["manualBreaks"] as? Bool ?? false

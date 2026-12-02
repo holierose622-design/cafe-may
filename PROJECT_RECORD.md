@@ -23,6 +23,10 @@ Cập nhật ngày 02/12/2026. Mục tiêu là một quán học chạy cục b�
 | 15 | WebView trên Mac dùng chibi như chat head của Messenger Android. Mở bong bóng bo tròn cạnh nhân vật, bấm chibi một lần để thu gọn hoặc mở lại. | Thay cửa sổ có thanh tiêu đề chuẩn. Giữ chức năng nhấp đúp, nhấp phải, kéo và đổi kích thước. |
 | 16 | Mở riêng bong bóng khi đang dùng ứng dụng khác. Menu chuột phải ở ngay dưới chân chibi, chuyển lên trên nếu sát mép dưới. Chọn dịch vụ ngay trên bong bóng. | Mỗi dịch vụ đã dùng giữ WebView riêng đến khi đóng bong bóng. Mở trang theo nhu cầu, gộp cập nhật overlay và chỉ dựng nhân vật desktop khi cần hiện. |
 | 17 | Chibi hiện hoạt ảnh cả khi làm trợ lý ngoài phiên. Bong bóng có tay nắm góc dưới phải và menu Cỡ, lưu kích thước đã chọn. | Giữ giới hạn theo màn hình, tôn trọng Reduce Motion và tạm dừng pha. |
+| 18 | Lưu thêm URL HTTP/HTTPS để mở lại trong bong bóng, menu chibi hoặc làm tác vụ nhấp đúp. | Pause chỉ dừng đồng hồ. Hoạt ảnh tiếp tục khi overlay hiển thị, vẫn tôn trọng Reduce Motion của macOS. |
+| 19 | Trong menu chuột phải của chibi có nút + cùng kiểu với các nút dịch vụ. Hộp nhập tên và đường dẫn tạo nút riêng sau khi lưu. Bong bóng cũng có nút +. | Tên dùng chung trong menu, bộ chọn trang và tác vụ nhấp đúp. Giữ các URL đã lưu ở bản cũ, dùng tên miền làm nhãn ban đầu. |
+| 20 | Xoá từng web tự thêm trong Cài đặt → Trang web của bạn, nhận diện bằng tên và URL. | Gỡ nút và trang đã tải. Nếu web là tác vụ nhấp đúp, chuyển về Ghi chú hoặc ChatGPT khi ghi chú đang tắt. |
+| 21 | Cài đặt có bốn nhóm: Phiên học, Chibi, Trang web, Ghi chú. Hiển thị chibi dùng một lựa chọn Ẩn / Theo phiên / Trợ lý. | Tự động là lựa chọn mặc định cho giờ nghỉ. Các điều khiển phụ hiện theo chế độ cha; thứ tự thoại chỉ hiện khi có nhiều câu. Giữ các khoá cài đặt cũ. |
 
 ## Bản đồ thực thi
 
@@ -57,3 +61,11 @@ Sau yêu cầu 15, kiểm thử Rust/Swift và chữ ký đều đạt. Phép th
 Sau yêu cầu 16, kiểm thử Rust/Swift và kiểm tra chữ ký đều đạt. Trên desktop, Finder vẫn ở trước khi mở menu và bong bóng trong lúc cửa sổ quán còn mở. Phép thử với ba trang HTML cục bộ xác nhận menu sát dưới chân, trang đầu giữ nguyên biến JavaScript khi quay lại và view được giải phóng khi đóng. Thao tác gắn lại trang đã mở mất khoảng 2 ms trong lần đo này. Chưa đo thời gian tải mạng lần đầu của các dịch vụ thực.
 
 Sau yêu cầu 17, các kiểm thử Rust/Swift và chữ ký đều đạt. Phép thử AppKit riêng đo được thay đổi vị trí khớp thân ở cả chế độ trợ lý ngoài phiên và pha học. Chuỗi sự kiện chuột gửi tới cửa sổ qua tay nắm đổi được cả chiều rộng và chiều cao, nội dung WKWebView co theo, kích thước được ghi và giữ sau khi thu gọn/mở lại.
+
+Yêu cầu 18 được kiểm tra bằng build và test mô hình lưu URL, lọc địa chỉ trùng, đọc lại tùy chọn nhấp đúp. Không chạy kiểm thử desktop cho lần sửa này.
+
+Yêu cầu 19 đã qua kiểm thử Rust/Swift, build và xác minh chữ ký. Kiểm thử dùng dữ liệu riêng cho tên nút đã lưu, URL trùng, tên rỗng, địa chỉ không hợp lệ và chuyển từ danh sách URL cũ. Chưa chạy kiểm thử thao tác giao diện cho lần sửa này.
+
+Yêu cầu 20 đã qua kiểm thử Rust/Swift, build và xác minh chữ ký. Với dữ liệu thử riêng, đã kiểm tra xoá đúng URL khi hai nút trùng tên, lưu thay đổi sau khi mở lại và thay tác vụ nhấp đúp khi gỡ web đang chọn. Chưa kiểm thử thủ công thao tác trên desktop.
+
+Yêu cầu 21 đã qua kiểm thử Rust/Swift, build và xác minh chữ ký. Kiểm thử bằng dữ liệu riêng đã kiểm tra cách đọc chế độ trợ lý từ cài đặt cũ và lưu, mở lại cả ba chế độ hiển thị. Chưa kiểm thử trực quan giao diện mới trên desktop.

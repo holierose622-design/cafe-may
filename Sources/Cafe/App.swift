@@ -18,7 +18,7 @@ private struct PetPortrait:View {
     let drag:(NSEvent)->Void
     var body:some View {
         Artwork(mode:store.snapshot?.awaiting == true ? "jump" : store.snapshot?.resting == true ? "rest":"study",
-                playing:!store.paused,drag:drag)
+                playing:true,drag:drag)
     }
 }
 
@@ -33,8 +33,9 @@ private struct FootMessage:View {
 final class CafeDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private let store = SessionStore()
     private let backgroundAlarms=BackgroundAlarms()
-    private let webPanel=WebPanel()
+    private lazy var webPanel=WebPanel(store:store)
     private var actions:PetPanel?
+    private var siteDialog:EditorPanel?
     private var localMenuMonitor:Any?
     private var globalMenuMonitor:Any?
     private var desk: NSWindow!
@@ -129,13 +130,20 @@ final class CafeDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
     private func openActions() {
         if actions != nil {dismissActions();return}
-        let menu=floatingPanel("Tác vụ chibi",size:NSSize(width:216,height:106))
-        let host=NSHostingView(rootView:LazyVGrid(columns:[GridItem(.flexible()),GridItem(.flexible())],spacing:4){
-            ForEach(PetAction.allCases,id:\.self){action in
-                Button(action.rawValue){[weak self] in self?.perform(action)}
+        let rows=min(5,(store.actions.count+2)/2)
+        let menu=floatingPanel("Tác vụ chibi",size:NSSize(width:216,height:CGFloat(rows*50+6)))
+        let host=NSHostingView(rootView:ScrollView {LazyVGrid(columns:[GridItem(.flexible()),GridItem(.flexible())],spacing:4){
+            ForEach(PetAction.builtIns,id:\.self){action in
+                Button { [weak self] in self?.perform(action) } label:{ Text(action.rawValue).lineLimit(1).truncationMode(.middle) }
                     .buttonStyle(Primary()).disabled(action == .notes && !self.store.notesEnabled)
             }
-        }.padding(5).background(RoundedRectangle(cornerRadius:14).fill(Color.cream)))
+            Button { [weak self] in self?.openSiteDialog() } label:{Image(systemName:"plus")}
+                .buttonStyle(Primary()).accessibilityLabel("Thêm nút web")
+            ForEach(store.sites,id:\.url){site in
+                Button { [weak self] in self?.perform(.website(site.url)) } label:{Text(site.name).lineLimit(1)}
+                    .buttonStyle(Primary()).help(site.url.absoluteString)
+            }
+        }.padding(5)}.background(RoundedRectangle(cornerRadius:14).fill(Color.cream)))
         host.sizingOptions=[]
         menu.contentView=host
         actions=menu
@@ -148,6 +156,31 @@ final class CafeDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
         globalMenuMonitor=NSEvent.addGlobalMonitorForEvents(matching:clicks){[weak self] _ in self?.dismissActions()}
     }
+    private func openSiteDialog() {
+        let origin=actions?.frame.origin ?? pet.frame.origin
+        dismissActions()
+        if siteDialog==nil {
+            let panel=EditorPanel(contentRect:NSRect(x:0,y:0,width:318,height:150),
+                                  styleMask:[.titled,.closable,.nonactivatingPanel],backing:.buffered,defer:false)
+            panel.title="Thêm nút web"
+            panel.level = .floating
+            panel.isReleasedWhenClosed=false
+            panel.hidesOnDeactivate=false
+            panel.collectionBehavior=[.moveToActiveSpace,.fullScreenAuxiliary]
+            panel.delegate=self
+            panel.contentView=NSHostingView(rootView:SiteEntry(store:store){ [weak self] _ in
+                self?.siteDialog?.close()
+                self?.openActions()
+            }.padding(16).frame(width:318))
+            if let screen=pet.screen {
+                panel.setFrame(panel.constrainFrameRect(NSRect(origin:origin,size:panel.frame.size),to:screen),display:false)
+            }
+            siteDialog=panel
+        }
+        siteDialog?.orderFrontRegardless()
+        siteDialog?.makeKey()
+    }
+
     private func dismissActions(){
         if let localMenuMonitor {NSEvent.removeMonitor(localMenuMonitor)}
         if let globalMenuMonitor {NSEvent.removeMonitor(globalMenuMonitor)}
@@ -182,6 +215,7 @@ final class CafeDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func windowWillClose(_ notification:Notification) {
+        if let window=notification.object as? NSWindow,window === siteDialog {siteDialog=nil}
         if let window=notification.object as? NSWindow,window === editor {
             editor=nil
             store.showingNotes=false

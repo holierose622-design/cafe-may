@@ -28,6 +28,10 @@ extension CafeSnapshot {
     var flow: UInt64 { completed + (resting ? 0 : 1) }
 }
 
+enum CompanionMode:String,CaseIterable {
+    case hidden="Ẩn", session="Theo phiên", assistant="Trợ lý"
+}
+
 final class SessionStore: ObservableObject {
     private let settingsFile: PreferencesFile
     @Published private(set) var settingsError: String?
@@ -39,7 +43,49 @@ final class SessionStore: ObservableObject {
         }
     }
     @Published var assistant:Bool { didSet {save("assistant",assistant);resetChat()} }
+    @Published private(set) var sites:[SavedSite]
+    var actions:[PetAction] {PetAction.builtIns+sites.map {PetAction.website($0.url)}}
+    func title(for action:PetAction)->String {
+        guard case .website(let url)=action else {return action.rawValue}
+        return sites.first {$0.url==url}?.name ?? action.rawValue
+    }
+    func addSite(_ input:String,name:String)throws ->PetAction {
+        let label=name.trimmingCharacters(in:.whitespacesAndNewlines)
+        guard !label.isEmpty else {
+            throw NSError(domain:"CafeMay",code:2,userInfo:[NSLocalizedDescriptionKey:"Nhập tên cho nút web."])
+        }
+        guard let url=PetAction.webAddress(input) else {
+            throw NSError(domain:"CafeMay",code:1,userInfo:[NSLocalizedDescriptionKey:"Nhập địa chỉ web HTTP hoặc HTTPS hợp lệ."])
+        }
+        if let existing=PetAction.builtIns.first(where:{$0.url==url}) {
+            throw NSError(domain:"CafeMay",code:3,userInfo:[NSLocalizedDescriptionKey:"Địa chỉ này đã có nút "+existing.rawValue+"."])
+        }
+        let updated=[SavedSite(name:label,url:url)]+sites.filter {$0.url != url}
+        try storeSites(updated)
+        return .website(url)
+    }
+    private func storeSites(_ updated:[SavedSite]) throws {
+        try settingsFile.set("sites",updated.map {["name":$0.name,"url":$0.url.absoluteString]})
+        sites=updated
+    }
+    func removeSite(_ site:SavedSite) {
+        do {
+            try storeSites(sites.filter {$0.url != site.url})
+            if petAction == .website(site.url) {petAction=notesEnabled ? .notes : .chatGPT}
+        } catch {settingsError="Không xoá được trang web. "+error.localizedDescription}
+    }
     @Published var petAction:PetAction { didSet {save("petAction",petAction.rawValue)} }
+    var companionMode:CompanionMode {
+        get {assistant ? .assistant : showOverlay ? .session : .hidden}
+        set {
+            if newValue != .assistant {
+                let visible=newValue == .session
+                if showOverlay != visible {showOverlay=visible}
+            }
+            let alwaysVisible=newValue == .assistant
+            if assistant != alwaysVisible {assistant=alwaysVisible}
+        }
+    }
     var overlayEnabled:Bool {assistant || showOverlay}
     private var assistantTimer:Timer?
     private(set) var ledger=[PhaseNote]()
@@ -250,7 +296,7 @@ final class SessionStore: ObservableObject {
             settings = CafePreferences([:])
             settingsError = "Không đọc được cài đặt. " + error.localizedDescription
         }
-        assistant=settings.assistant;petAction=settings.petAction
+        sites=settings.sites;assistant=settings.assistant;petAction=settings.petAction
         seenAlarms=Set(settings.seenAlarms)
         showOverlay = settings.showOverlay
         manualBreaks = settings.manualBreaks

@@ -4,7 +4,7 @@
 
 Giải nén tệp ZIP, kéo Café Mây vào Applications rồi mở app. Đây là bản thử nghiệm ký ad hoc, chưa được Apple notarize.
 
- Điền tên, chọn số phút học mỗi flow rồi bấm **Bắt đầu phiên **. Kéo nhân vật chibi để dời cửa sổ overlay. Có thể thu nhỏ giao diện cửa sổ quán và tiếp tục dùng app khác. Bấm biểu tượng loa ở góc dưới cảnh quán để bật hoặc tắt chuông nhắc.
+ Điền tên, chọn số phút học mỗi flow rồi bấm **Bắt đầu phiên học**. Kéo thân chibi để dời cửa sổ nổi. Có thể thu nhỏ cửa sổ quán và tiếp tục dùng app khác. Bấm biểu tượng loa ở góc dưới cảnh quán để bật hoặc tắt chuông.
 
 ## Tiếp tục dự án
 
@@ -12,13 +12,15 @@ Giải nén tệp ZIP, kéo Café Mây vào Applications rồi mở app. Đây l
 
 **Tạm dừng pha** giữ chỗ trong flow. **Huỷ phiên** mở bước lưu ghi chú nếu có rồi hiển thị tổng kết. Nhấn biểu tượng ghi chú phía trên bên phải hoặc nhấp đúp chibi để ghi; chọn đồng hồ để đặt nhắc việc. Ghi chú đã lưu nằm trong thư mục tên phiên ở trình ghi chú.
 
-Vào **Cài đặt → Lời nhắn của chibi** để đặt khoảng cách, nội dung, thứ tự và hiệu ứng làm tối màn hình.
+Vào **Cài đặt → Chibi → Lời nhắn định kỳ** để đặt khoảng cách, nội dung, thứ tự và hiệu ứng làm tối màn hình.
 
 Nhấp đúp chibi mở riêng khung ghi chú. Lời nhắn hiện sau ba bong bóng nhỏ. Nhắc việc ở dưới chân chibi cho tới khi bấm **Đã xem**. Khi chibi sát mép màn hình, hộp hiện bên cạnh để vẫn bấm được. Khi đặt nhắc việc, cho phép Café Mây gửi thông báo macOS để nhận khi đã thoát. Lịch nhắc được lưu ngay, kể cả khi sau đó bạn bỏ ghi chú nháp. Khi mở lại, app hiện những việc đã lưu đến hạn mà bạn chưa xác nhận.
 
 Ngoài phiên, bạn có thể mở ghi chú, đặt giờ và nhập tên thư mục khi lưu. Dùng nút thùng rác để xoá một ghi chú hoặc **Xoá thư mục** để xoá cả bộ và các nhắc việc tương ứng.
 
-Trong **Cài đặt → Chế độ trợ lý**, chọn tác vụ nhấp đúp chibi. Nhấp phải để chọn tác vụ ngay dưới chân chibi. Sát mép dưới, menu nằm ngay trên nhân vật. ChatGPT, Gemini và Messenger mở thành bong bóng cạnh chibi. Kéo thanh trên để di chuyển. Kéo các vạch chéo ở góc dưới bên phải để chỉnh chiều rộng và chiều cao, hoặc chọn Nhỏ, Vừa, Lớn trong mục Cỡ. Bong bóng ghi nhớ kích thước đã chọn. Nhấp một lần vào chibi để thu gọn hoặc mở lại trang vừa dùng. Chọn tên dịch vụ ở đầu bong bóng để đổi qua lại. Mỗi dịch vụ đã mở giữ trang trong bộ nhớ đến khi bấm × để đóng cả bong bóng. Khi dịch vụ yêu cầu đăng nhập bằng trình duyệt, dùng **Mở trong trình duyệt**.
+Trong **Cài đặt → Chibi → Trợ lý**, chọn tác vụ nhấp đúp chibi. Nhấp phải để chọn tác vụ ngay dưới chân chibi. Sát mép dưới, menu nằm ngay trên nhân vật. ChatGPT, Gemini và Messenger mở thành bong bóng cạnh chibi. Kéo thanh trên để di chuyển. Kéo các vạch chéo ở góc dưới bên phải để chỉnh chiều rộng và chiều cao, hoặc chọn Nhỏ, Vừa, Lớn trong mục Cỡ. Bong bóng ghi nhớ kích thước đã chọn. Nhấp một lần vào chibi để thu gọn hoặc mở lại trang vừa dùng. Chọn tên dịch vụ ở đầu bong bóng để đổi qua lại. Mỗi dịch vụ đã mở giữ trang trong bộ nhớ đến khi bấm × để đóng cả bong bóng. Khi dịch vụ yêu cầu đăng nhập bằng trình duyệt, dùng **Mở trong trình duyệt**.
+
+Nhấp phải chibi rồi bấm **+** cạnh các nút dịch vụ, nhập **Tên nút** và **Đường dẫn web**, rồi bấm **Lưu**. Nút mới xuất hiện dưới chân chibi và trong danh sách trang của bong bóng. Bạn cũng có thể bấm **+** trên thanh bong bóng. App nhớ tên và đường dẫn sau khi mở lại. Để bỏ một nút đã thêm, vào **Cài đặt → Trang web** rồi bấm thùng rác cạnh tên trang. Chibi vẫn chuyển động trong lúc bạn tạm dừng đồng hồ.
 
 ## Đồng hồ
 
@@ -39,5 +41,4 @@ Lõi tính giờ viết bằng Rust. Giao diện dùng SwiftUI, bảng nổi dù
 ```
 
 Ảnh gốc nằm ở `Assets/cafe.png`. Các lớp Spine ban đầu nằm trong `Art/Spine`. Cảnh quán và overlay cùng dùng các bộ phận trong `Assets/Rig`. App xoay và tịnh tiến từng khớp bằng Core Animation. Mũ và tóc nằm trên cùng lớp đầu. Lớp vá thân áo nằm dưới các khớp đầu và cánh tay. Mèo nằm ngủ dưới chân chibi, chỉ khớp đuôi chuyển động trong một đoạn ngắn của mỗi chu kỳ 17 giây. Chu kỳ overlay dài 36 giây. Font Itim và giấy phép được đóng gói trong `Assets/Fonts`.
-
 
