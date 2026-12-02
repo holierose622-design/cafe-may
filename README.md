@@ -1,44 +1,33 @@
-# Café Mây
+# Café Mây cho Windows 11 x64
 
-**[Tải Café Mây 1.1 cho Mac Apple Silicon](https://github.com/holierose622-design/cafe-may/releases/download/v1.1/CafeMay-1.1-macOS-arm64.zip)** · Yêu cầu macOS 13 trở lên.
+## Mở quán
 
-Giải nén tệp ZIP, kéo Café Mây vào Applications rồi mở app. Đây là bản thử nghiệm ký ad hoc, chưa được Apple notarize.
+Giải nén toàn bộ ZIP vào một thư mục cố định rồi mở CafeMay.exe. Giữ WebView2Loader.dll cạnh tệp EXE. Đây là bản thử cho Intel và AMD, chưa ký Authenticode. Các tài nguyên của quán, chữ Itim và âm thanh đều có sẵn. Bong bóng web dùng Microsoft Edge WebView2 Runtime của máy khi bạn mở trang lần đầu.
 
- Điền tên, chọn số phút học mỗi flow rồi bấm **Bắt đầu phiên học**. Kéo thân chibi để dời cửa sổ nổi. Có thể thu nhỏ cửa sổ quán và tiếp tục dùng app khác. Bấm biểu tượng loa ở góc dưới cảnh quán để bật hoặc tắt chuông.
+Đặt tên phiên và số phút học. Khi nghe ting, thời gian vẫn thuộc pha đang chạy đến lúc bạn bấm xác nhận trên đầu chibi hoặc trong cửa sổ quán. Trong Cài đặt có bốn mục Phiên học, Chibi, Trang web và Ghi chú. Chọn Trợ lý để chibi luôn ở trên desktop. Kéo chibi để di chuyển, nhấp phải để mở menu hoặc thêm web. Trong bong bóng, bấm tên trang để chuyển, kéo nút góc dưới phải để đổi cỡ. Nút thu gọn giữ trang, nút × đóng các trang đã mở. Dấu + trong bong bóng mở ngay trang vừa lưu. Xoá một trang trong Cài đặt vẫn giữ nội dung các trang khác.
 
-## Tiếp tục dự án
+Ghi chú và cài đặt được lưu trong %LOCALAPPDATA%\CafeMay. Thư mục Sessions chứa các bộ ghi chú. Khi đặt nhắc việc, Windows Task Scheduler đăng ký lịch cho tài khoản đang dùng. Giữ EXE tại vị trí đã giải nén để lịch gọi được app. Khi máy tắt hoặc tài khoản chưa đăng nhập, thông báo có thể đến muộn. Khi mở lại quán, nhắc việc đến hạn vẫn chờ xác nhận. Lời nhắn định kỳ chỉ xuất hiện trên chibi.
 
-Đọc [hồ sơ dự án và nhật ký yêu cầu](PROJECT_RECORD.md) để theo dõi các quyết định hiện hành và cách kiểm tra.
+## Kiểm tra trên máy Windows
 
-**Tạm dừng pha** giữ chỗ trong flow. **Huỷ phiên** mở bước lưu ghi chú nếu có rồi hiển thị tổng kết. Nhấn biểu tượng ghi chú phía trên bên phải hoặc nhấp đúp chibi để ghi; chọn đồng hồ để đặt nhắc việc. Ghi chú đã lưu nằm trong thư mục tên phiên ở trình ghi chú.
+Mở quán rồi nhấp đúp Kiem-tra-Windows.cmd trong thư mục vừa giải nén. Tệp này chạy phép kiểm đồng hồ, ghi và đọc dữ liệu mẫu trong thư mục tạm, đăng ký và huỷ một lịch thử, kiểm tra phiên bản WebView2. Công cụ mở hai trang trắng trong hồ sơ tạm để kiểm tra việc chuyển trang, thu gọn, đổi kích thước và xoá một trang khi trang kia còn mở. Kết quả nằm ở mục web_cache_and_resize trong tệp JSON. Nếu quán đang mở, công cụ cũng lấy mẫu RAM của app và CPU trong ba giây. CPU tính theo một lõi, RAM là working set của tiến trình Café Mây. Tiến trình WebView2 của các trang đang mở được Windows tính riêng. Cửa sổ lệnh in đường dẫn tệp JSON để gửi kết quả. Có thể chạy lần thứ hai sau khi thu nhỏ quán và ẩn chibi để so sánh.
 
-Vào **Cài đặt → Chibi → Lời nhắn định kỳ** để đặt khoảng cách, nội dung, thứ tự và hiệu ứng làm tối màn hình.
+Các thao tác cần thử riêng trên desktop:
 
-Nhấp đúp chibi mở riêng khung ghi chú. Lời nhắn hiện sau ba bong bóng nhỏ. Nhắc việc ở dưới chân chibi cho tới khi bấm **Đã xem**. Khi chibi sát mép màn hình, hộp hiện bên cạnh để vẫn bấm được. Khi đặt nhắc việc, cho phép Café Mây gửi thông báo macOS để nhận khi đã thoát. Lịch nhắc được lưu ngay, kể cả khi sau đó bạn bỏ ghi chú nháp. Khi mở lại, app hiện những việc đã lưu đến hạn mà bạn chưa xác nhận.
+1. Đặt flow một phút. Thử tạm dừng, tiếp tục, đợi quá giờ rồi xác nhận. Kiểm tra tiếng chuông, giờ thực học, tên phiên và tổng kết.
+2. Kéo chibi qua màn hình, thu nhỏ quán và mở ghi chú từ chibi. Thử bật lời nhắn, làm tối nền, thu gọn và đổi cỡ bong bóng. Chuyển qua lại hai trang để kiểm tra trạng thái cuộn hoặc nội dung đã nhập.
+3. Tạo nhắc việc trong phiên, chọn bỏ ghi chú rồi thoát. Chờ đến giờ, kiểm tra thông báo của Windows. Mở lại quán và bấm Đã xem. Với một ghi chú khác, kiểm tra ngày, lưu/xoá thư mục và việc huỷ lịch.
+4. Cho máy ngủ trong một flow rồi mở lại. Đối chiếu thời gian thực học trước và sau khi ngủ. Kiểm tra chữ tiếng Việt, chuyển động khi pause, mũ, tay cầm tách và đuôi mèo.
 
-Ngoài phiên, bạn có thể mở ghi chú, đặt giờ và nhập tên thư mục khi lưu. Dùng nút thùng rác để xoá một ghi chú hoặc **Xoá thư mục** để xoá cả bộ và các nhắc việc tương ứng.
+## Build từ mã nguồn
 
-Trong **Cài đặt → Chibi → Trợ lý**, chọn tác vụ nhấp đúp chibi. Nhấp phải để chọn tác vụ ngay dưới chân chibi. Sát mép dưới, menu nằm ngay trên nhân vật. ChatGPT, Gemini và Messenger mở thành bong bóng cạnh chibi. Kéo thanh trên để di chuyển. Kéo các vạch chéo ở góc dưới bên phải để chỉnh chiều rộng và chiều cao, hoặc chọn Nhỏ, Vừa, Lớn trong mục Cỡ. Bong bóng ghi nhớ kích thước đã chọn. Nhấp một lần vào chibi để thu gọn hoặc mở lại trang vừa dùng. Chọn tên dịch vụ ở đầu bong bóng để đổi qua lại. Mỗi dịch vụ đã mở giữ trang trong bộ nhớ đến khi bấm × để đóng cả bong bóng. Khi dịch vụ yêu cầu đăng nhập bằng trình duyệt, dùng **Mở trong trình duyệt**.
+Máy phát triển Windows cần Rust cho x86_64-pc-windows-msvc, Visual Studio Build Tools có Desktop development with C++, Windows SDK và Python 3 để đóng ZIP. Từ thư mục Windows, chạy:
 
-Nhấp phải chibi rồi bấm **+** cạnh các nút dịch vụ, nhập **Tên nút** và **Đường dẫn web**, rồi bấm **Lưu**. Nút mới xuất hiện dưới chân chibi và trong danh sách trang của bong bóng. Bạn cũng có thể bấm **+** trên thanh bong bóng. App nhớ tên và đường dẫn sau khi mở lại. Để bỏ một nút đã thêm, vào **Cài đặt → Trang web** rồi bấm thùng rác cạnh tên trang. Chibi vẫn chuyển động trong lúc bạn tạm dừng đồng hồ.
+    cargo test --locked
+    python build.py
 
-## Đồng hồ
+ZIP được tạo ở Windows/dist. Để cross-build từ máy khác, cài Rust target x86_64-pc-windows-gnullvm và LLVM-MinGW x64, đưa bộ công cụ vào PATH, đặt CARGO_TARGET_X86_64_PC_WINDOWS_GNULLVM_LINKER thành x86_64-w64-mingw32-clang rồi chạy:
 
-- Mặc định học 25 phút, nghỉ 5 phút. Sau mỗi bốn flow đã chuyển sang nghỉ, khoảng nghỉ mặc định là 15 phút.
-- App tính lại giờ nghỉ từ thời gian **thực học**, kể cả phần quá giờ. Làm tròn thời gian học đến phút gần nhất, rồi dành một phút nghỉ cho mỗi nhóm năm phút học đã bắt đầu. Nghỉ thường giới hạn trong 1–15 phút. Nghỉ dài gấp ba lần, trong khoảng 15–30 phút. Ví dụ, học 35 phút thì nghỉ 7 phút hoặc 21 phút nếu vừa hoàn thành flow thứ tư.
-- Đây là quy tắc thiết kế của app. Các thí nghiệm năm 2025 và 2026 cho thấy hiệu quả của thời điểm nghỉ phụ thuộc vào người học và nhiệm vụ. [Smits và cộng sự, 2025](https://doi.org/10.3390/bs15070861) · [Nghiên cứu so sánh hai cách nghỉ, 2026](https://doi.org/10.3390/bs16071158)
-- Hết giờ, app phát một tiếng chuông và hiện nút xác nhận trên đầu chibi. Tiếng chuông khi hết giờ nghỉ ngân lâu hơn. Đồng hồ hiển thị dấu **+** cho phần quá giờ. Mỗi lần xác nhận bắt đầu một pha mới.
-- Thời gian dựa trên đồng hồ đơn điệu `CLOCK_UPTIME_RAW` của macOS. Khi máy ngủ, đồng hồ tạm dừng. Kết thúc hoặc thoát app sẽ lưu tổng kết phiên gần nhất trên máy.
+    python3 build.py --target x86_64-pc-windows-gnullvm
 
-## Mã nguồn và asset
-
-Lõi tính giờ viết bằng Rust. Giao diện dùng SwiftUI, bảng nổi dùng AppKit, hoạt ảnh phát bằng Core Animation. App chạy ngoại tuyến và đóng gói sẵn cả hình lẫn âm thanh. Để build từ source cần Swift Command Line Tools và Rust có `u64::div_ceil`.
-
-```sh
-./script/build_and_run.sh --test
-./script/build_and_run.sh --build
-./script/build_and_run.sh
-```
-
-Ảnh gốc nằm ở `Assets/cafe.png`. Các lớp Spine ban đầu nằm trong `Art/Spine`. Cảnh quán và overlay cùng dùng các bộ phận trong `Assets/Rig`. App xoay và tịnh tiến từng khớp bằng Core Animation. Mũ và tóc nằm trên cùng lớp đầu. Lớp vá thân áo nằm dưới các khớp đầu và cánh tay. Mèo nằm ngủ dưới chân chibi, chỉ khớp đuôi chuyển động trong một đoạn ngắn của mỗi chu kỳ 17 giây. Chu kỳ overlay dài 36 giây. Font Itim và giấy phép được đóng gói trong `Assets/Fonts`.
-
+Windows dùng chung Clock/session.rs và Assets với bản Mac. Giao diện, âm thanh, trình nhắc và WebView của Windows nằm trong thư mục Windows. Giao diện quán dùng Rust và OpenGL. Các lớp đồ hoạ dùng chung texture giữa quán và chibi. App giới hạn yêu cầu vẽ hoạt ảnh ở khoảng 24 khung/giây và giảm cập nhật khi thu nhỏ. Các trang web sử dụng cùng thư mục dữ liệu WebView2 của người dùng.
