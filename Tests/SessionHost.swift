@@ -160,6 +160,38 @@ enum HostCheck {
         try! fresh.deleteFolder(saved)
         let remaining=try! fresh.notebook.folders()
         precondition(!remaining.contains {$0.id==personal.id} && fresh.ledger.map(\.task)==["Tưới cây"])
+        let legacy=CafePreferences(["sites":["https://old.example/path"],"petAction":"https://old.example/path"])
+        precondition(legacy.sites.first?.name=="old.example" && legacy.petAction.url==legacy.sites.first?.url)
+        let site=try! fresh.addSite(" Example.com/learn?q=1 ",name:"Học bài")
+        let again=try! fresh.addSite("https://example.com/learn?q=1",name:"Từ điển")
+        fresh.petAction=site
+        let checked=SessionStore(settingsFile:file)
+        precondition(checked.sites.count==1 && checked.petAction==again && checked.actions.contains(site))
+        precondition((try? fresh.addSite("file:///tmp/private",name:"Test"))==nil)
+        precondition(checked.title(for:again)=="Từ điển" && (try? fresh.addSite("example.org",name:"   "))==nil)
+        let other=try! checked.addSite("other.example",name:"Từ điển")
+        checked.removeSite(checked.sites.first {$0.url==other.url}!)
+        precondition(checked.petAction==site && checked.actions.contains(site) && !checked.actions.contains(other))
+        checked.notesEnabled=true
+        checked.removeSite(checked.sites[0])
+        let afterRemoval=SessionStore(settingsFile:file)
+        precondition(checked.petAction == .notes && afterRemoval.petAction == .notes)
+        precondition(afterRemoval.sites.isEmpty && afterRemoval.actions==PetAction.builtIns)
+        afterRemoval.notesEnabled=false
+        afterRemoval.petAction=try! afterRemoval.addSite("legacy.example",name:"Trang")
+        afterRemoval.removeSite(afterRemoval.sites[0])
+        precondition(SessionStore(settingsFile:file).petAction == .chatGPT)
+        checked.showOverlay=false
+        checked.assistant=true
+        precondition(checked.companionMode == .assistant)
+        for mode in [CompanionMode.session,.hidden,.assistant] {
+            checked.companionMode=mode
+            let reopened=SessionStore(settingsFile:file)
+            precondition(reopened.companionMode==mode && reopened.overlayEnabled==(mode != .hidden))
+        }
+        print("Companion display modes and existing preference keys passed.")
+        print("Saved website removal, same-name selection and persistent fallback passed.")
+        print("Saved website, duplicate detection and persisted double-click selection passed.")
         print("Standalone folder CRUD, draft-independent alarms and assistant preferences passed.")
         print("Local timer, persistent acknowledgement, ordered overdue replay and editor callback passed.")
         print("Pause, overdue transitions, chat cadence, archived phase notes passed.")
